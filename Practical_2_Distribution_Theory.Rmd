@@ -1,0 +1,280 @@
+---
+title: "Practical 2 Distribution Theory"
+output: html_document
+date: "2025-07-28"
+---
+
+```{r}
+# Que 1
+set.seed(123)
+x= rnorm(100, mean = 5, sd = 4)
+
+# Estimate P(X <= 5)
+p = mean(x <= 5) # empirical probability
+
+# 75th percentile
+percentile75 = quantile(x, 0.75)
+
+cat("P(X <= 5):", p, "\n75th Percentile:", percentile75)
+```
+
+```{r}
+# Que 2
+set.seed(123)
+n_sample = rnorm(200)
+c_sample = rcauchy(200)
+
+p1 = pnorm(2.5, 0, 1) - pnorm(-2.5, 0, 1) # Therotical Value
+p2 = mean(n_sample > -2.5 & n_sample < 2.5) # empirical probability
+p3 = pcauchy(2.5, 0, 1) - pcauchy(-2.5, 0, 1) # Therotical Value
+p4 = mean(c_sample > -2.5 & c_sample < 2.5) # empirical probability
+```
+
+```{r}
+# Que 3
+x = seq(-4, 4, length = 1000)
+plot(x, dnorm(x), type = "l", col = "blue", ylim = c(0, 0.4), ylab = "Density", main = "N(0,1) vs t-distribution",lty = 1)
+lines(x, dt(x, df = 5), col = "red",lty = 2)
+legend("topright", legend = c("N(0,1)", "t(df=5)"), col = c("blue", "red"), lty=c(1,2))
+
+
+
+cat('The t-distribution with 5 degrees of freedom has heavier tails and a lower peak than the standard normal distribution, indicating greater variability. Also, as the degrees of freedom increase, the t-distribution approaches the standard normal distribution.')
+```
+
+```{r}
+# Que 4
+
+p_2.5 = pt(2.5, df = 5, lower.tail = FALSE) #or  1-pt(2.5, df = 5)
+x_val = qt(0.05, df = 5, lower.tail = FALSE)
+
+cat("P(X > 2.5) :", p_2.5, "\nX such that P(X > x) = 0.95 :", x_val)
+```
+
+```{r}
+# Que 5
+
+#install.packages(extraDistr)
+x = seq(-10, 10, length = 1000)
+# i)
+plot(x, dnorm(x, 0, 1), type = "l", col = "blue", ylim = c(0, 0.5), ylab = "Density", main = "PDF Comparisons",lwd=2)
+lines(x, dnorm(x, 0, 4), col = "red",lwd=2)
+legend("topright", legend = c("N(0,1)", "N(0,4)"),col = c("blue", "red"),lty = 1)
+cat('Both are centered at 0, but N(0,4) is flatter and more spread out than N(0,1), reflecting its larger variance i.e. standard deviation of 2 compared to 1.')
+
+# ii)
+plot(x, dnorm(x, 0, 1), type = "l", col = "blue", ylim = c(0, 0.5), ylab = "Density", main = "PDF Comparisons",lwd=2)
+lines(x, dnorm(x, 2, 1), col = "green",lwd=2)
+legend("topright", legend = c("N(0,1)", "N(2,1)"),
+       col = c("blue", "green"),lty = 1)
+cat('Both distributions have the same shape and spread, as they both have the same variance. However, N(2,1) is shifted to the right, centered at x=2, while N(0,1) is centered at x=0.')
+
+
+# iii)
+# Method-I Computing pdf using formula
+dlaplace = function(x, mu, sigma) {
+  return((1 / (2 * sigma)) * exp(-abs(x - mu) / sigma))
+}
+x = seq(-10, 10, length.out = 1000)
+y = dlaplace(x, mu = 0, sigma = 1)
+
+plot(x, dnorm(x, 0, 1), type = "l", col = "blue", lwd = 2,, ylim = c(0, 0.5),ylab = "Density", xlab = "x", main = "PDF Comparisons")
+lines(x, y, col = "red", lwd = 2, lty = 2)
+legend("topright", legend = c("N(0,1)", "Laplace(0,1)"),
+       col = c("blue", "red"), lwd = 2, lty = c(1,2))
+
+# Method-II using library extraDistr
+# library(extraDistr)
+# plot(x, dnorm(x, 0, 1), type = "l", col = "blue", ylim = c(0, 0.5), ylab = "Density", main = "PDF Comparisons",lwd=2)
+# lines(x, dlaplace(x, 0, 1), col = "purple",lwd=2)
+# legend("topright", legend = c("N(0,1)","Laplace(0,1)"),
+#        col = c("blue", "purple"),lty = 1)
+
+# Interpretation:- Both distributions are symmetric around the center. The Laplace distribution has a sharper, more pointed peak at x=0, whereas the Normal distribution has a rounded, bell-shaped peak. This difference is due to kurtosis: the Laplace distribution is leptokurtic with a kurtosis of 6, while the Normal distribution is mesokurtic with a kurtosis of 3. Laplace(0,1) has heavier tails than Normal(0,1), meaning it assigns more probability to extreme values.)
+```
+
+```{r}
+# Que 6
+#install.packages("moments", dependencies = TRUE)
+#library(moments)
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Function to compute descriptive statistics
+Descriptive_stats = function(sample, size) {
+  data.frame(
+    Sample_Size = size,
+    Mean = mean(sample),
+    Median = median(sample),
+    Variance = var(sample),
+    SD = sd(sample),
+    Min = min(sample),
+    Max = max(sample),
+    Range = max(sample) - min(sample)
+  )
+}
+
+# Generate samples
+s_50 = rexp(50, rate = 5)
+s_100 = rexp(100, rate = 5)
+s_500 = rexp(500, rate = 5)
+
+# Get statistics
+stats_50 = Descriptive_stats(s_50, 50)
+stats_100 = Descriptive_stats(s_100, 100)
+stats_500 = Descriptive_stats(s_500, 500)
+
+# Combine all into one table
+all_stats = rbind(stats_50, stats_100, stats_500)
+
+# Print result
+print(all_stats, row.names = FALSE)
+```
+
+```{r}
+# Que 7
+# Method-I Computing pdf using formula
+dlaplace = function(x, mu, sigma) {
+  return((1 / (2 * sigma)) * exp(-abs(x - mu) / sigma))
+}
+x = seq(-10, 10, length.out = 1000)
+
+y1 = dlaplace(x, mu = 0, sigma = 1)
+y2 = dlaplace(x, mu = 0, sigma = 2)
+
+plot(x, y1, type = "l", col = "blue", lwd = 2,
+     ylab = "Density", xlab = "x", main = "PDFs of Laplace Distributions")
+lines(x, y2, col = "red", lwd = 2, lty = 2)
+legend("topright", legend = c("L(0,1)", "L(0,2)"),
+       col = c("blue", "red"), lwd = 2, lty = c(1,2))
+
+# Method-II Using package extraDistr
+# library(extraDistr)
+# x = seq(-10, 10, length = 1000)
+# plot(x, dlaplace(x, 0, 1), type = "l", col = "blue", ylim = c(0, 0.9), main = "PDF Comparison",lwd=2)
+# lines(x, dlaplace(x, 0, 2), col = "red",lwd=2)
+# legend("topright", legend = c("Laplace(0,1)", "Laplace(0,2)"),
+#        col = c("blue", "red"), lty = 1)
+# cat(' Laplace(0,1) distribution is taller and narrower around its peak at x=0, indicating a higher concentration of probability density near the mean, while the Laplace(0,2) distribution is shorter and wider, signifying a more spread-out distribution of probability.')
+
+x_exp = seq(0, 10, length = 500)
+plot(x_exp, dexp(x_exp, rate = 1), type = "l", col = "darkgreen", lty = 1, xlim=c(-10,10),lwd=2)
+lines(x, dlaplace(x, 0, 1), col = "orange",lwd=2)
+legend("topright", legend = c("Exp(1)", "Laplace(0,1)"),
+       col = c("darkgreen", "orange"), lty = 1)
+cat('The Exponential(1) distribution is one-sided, sharply peaked at zero, and decays exponentially to the right. In contrast, the Laplace(0,1) distribution is symmetric around zero, has a peak at zero that is less sharp than the exponential, and exhibits exponential decay in both directions.')
+
+
+plot(x, dnorm(x, 0, 1), type = "l", col = "blue", ylim = c(0, 0.5), main = "PDF Comparison",lwd=2)
+lines(x, dcauchy(x, 0, 1), col = "purple",lwd=2)
+legend("topright", legend = c("N(0,1)","Cauchy(0,1)"),
+       col = c("blue", "purple"), lty = 1)
+cat('Both Normal(0,1) and Cauchy(0,1) distributions are symmetric and centered at zero, but the Normal curve is taller and narrower, indicating most values cluster near the center. In contrast, the Cauchy curve is flatter with much heavier tails, meaning it has a higher probability of extreme values.')
+```
+
+```{r}
+# Que 8
+set.seed(123)
+n = 50
+B = 1000  # number of simulations
+
+x_bar = numeric(B)
+twox_bar = numeric(B)
+x_max = numeric(B)
+
+for (i in 1:B) {
+  x = runif(n)
+  x_bar[i] = mean(x)
+  twox_bar[i] = 2 * mean(x)
+  x_max[i] = max(x)
+}
+
+# Set up 3 plots vertically
+par(mar = c(6, 4, 4, 2))  # Adjust margins
+
+# 1. Sample Mean
+hist(x_bar, main = "Sample Mean", col = "lightblue", xlim = c(0, 1), breaks = 20,xlab = "Sample Mean")
+mtext("The histogram shows a symmetric distribution centered around 0.5.\nIt suggests that the sample mean follows a nearly normal distribution.", side = 1, line = 5, cex = 0.8)
+
+# 2. 2 * Sample Mean
+hist(twox_bar, main = "2 × Sample Mean", col = "lightgreen", xlim = c(0, 2), breaks = 20,
+     xlab = "2 * Mean")
+mtext("The distribution is still symmetric, now centered around 1.\nIt is a rescaled version of the sample mean.", side = 1, line = 5, cex = 0.8)
+
+# 3. Sample Max
+hist(x_max, main = "Sample Maximum", xlab = "X(n)", col = "brown", border = "black",
+     xlim = c(0.85, 1), breaks = 50)
+mtext("The histogram is left-skewed, with most values near 1.\nAs X(n)is MLE for the parameter theta in the Uniform distribution.", side = 1, line = 5, cex = 0.8)
+
+```
+
+```{r}
+# Que 9
+par(mar = c(8, 4, 4, 2))
+curve(dbeta(x, 1, 2), from = 0, to = 1, col = "blue", lwd = 2, ylab = "Density", main = "Beta Distributions")
+curve(dbeta(x, 1, 3), from = 0, to = 1, col = "red", lwd = 2, add = TRUE)
+legend("topright", legend = c("Beta(1,2)", "Beta(1,3)"), col = c("blue", "red"), lwd = 2)
+mtext("Both Beta(1,2) and Beta(1,3) are right-skewed distributions bounded between 0 and 1.\nAs n increases , the distribution becomes more peaked near 0 and drops off more rapidly.",
+      side = 1, line = 5, cex = 0.8)
+
+
+curve(dchisq(x, df = 5), from = 0, to = 60, col = "blue", lwd = 2, ylab = "Density", main = "Chi-Square Distributions")
+curve(dchisq(x, df = 25), from = 0, to = 60, col = "red", lwd = 2, add = TRUE)
+legend("topright", legend = c("Chi-sq(5)", "Chi-sq(25)"), col = c("blue", "red"), lwd = 2)
+mtext("Chisq(5) is right-skewed, whereas Chisq(25) is less skewed and closer to symmetric. \nChisq(5) has a longer right tail, indicating a higher probability of observing large values.\nIn contrast, Chisq(25) has shorter and lighter tails, with the probability mass more concentrated around the center.", side = 1, line = 6, cex = 0.8)
+
+curve(dchisq(x, df = 5), from = 0, to = 5, col = "blue", lwd = 2,
+      ylab = "Density", main = "Chi-Square(5) vs F(5,10)", ylim = c(0, 0.7))
+curve(df(x, df1 = 5, df2 = 10), from = 0, to = 5, col = "red", lwd = 2, add = TRUE)
+legend("topright", legend = c("Chi-sq(5)", "F(5,10)"), col = c("blue", "red"), lwd = 2)
+mtext("Both distributions are asymmetric and right-skewed. \nChi-square(5) is more concentrated, while the F(5,10) is more spread out with heavier right tail.", side = 1, line = 5, cex = 0.8)
+```
+
+```{r}
+# Que 10
+set.seed(123)
+
+# Sample size
+n = 500
+
+# Generate samples
+norm_sample = rnorm(n)
+cauchy_sample = rcauchy(n)
+
+# Define probabilities
+probs = list(
+  "P(X < -2)" = function(x) mean(x < -2),
+  "P(X < -3)" = function(x) mean(x < -3),
+  "P(X > 2)"  = function(x) mean(x > 2)
+)
+
+# Compute empirical probabilities
+empirical_norm = sapply(probs, function(f) f(norm_sample))
+empirical_cauchy = sapply(probs, function(f) f(cauchy_sample))
+
+# Compute exact probabilities
+exact_norm = c(
+  "P(X < -2)" = pnorm(-2),
+  "P(X < -3)" = pnorm(-3),
+  "P(X > 2)"  = 1 - pnorm(2)
+)
+
+exact_cauchy = c(
+  "P(X < -2)" = pcauchy(-2),
+  "P(X < -3)" = pcauchy(-3),
+  "P(X > 2)"  = 1 - pcauchy(2)
+)
+
+# Combine and show results
+p_val = data.frame(
+  Probability = names(probs),row.names = NULL, 
+  Empirical_Normal = round(empirical_norm, 4),
+  Exact_Normal = round(exact_norm, 4),
+  Empirical_Cauchy = round(empirical_cauchy, 4),
+  Exact_Cauchy = round(exact_cauchy, 4))
+
+print(p_val)
+
+cat('The Normal distribution produces fewer extreme values, and empirical results match closely with theoretical values.The Cauchy distribution, due to its heavy tails, produces far more extreme values, making its empirical probabilities significantly higher for both tails.')
+```
